@@ -4,7 +4,7 @@ $activeMenu = 'perda';
 
 require_once __DIR__ . '/bd.php';
 require_once __DIR__ . '/backend/auth.php';
-require_once __DIR__ . '/backend/chat.php';
+require_once __DIR__ . '/backend/atendimento.php';
 
 $protocoloAtivo = $_SESSION['chat_protocolo'] ?? null;
 
@@ -31,7 +31,7 @@ require_once __DIR__ . '/includes/header.php';
                 <i class="fa-solid fa-file-circle-plus"></i>
                 <span>Cadastrar Objeto Perdido</span>
             </a>
-            <a href="views/chat.php" class="px-5 py-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-semibold rounded-xl text-sm shadow-xs transition-all flex items-center gap-2">
+            <a href="views/atendimento.php" class="px-5 py-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-semibold rounded-xl text-sm shadow-xs transition-all flex items-center gap-2">
                 <i class="fa-regular fa-comments text-blue-600"></i>
                 <span><?= $protocoloAtivo ? "Continuar Chat ({$protocoloAtivo})" : 'Acessar Chat de Atendimento' ?></span>
             </a>
@@ -55,7 +55,7 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
 
-            <form action="backend/chat.php" method="POST" class="space-y-5">
+            <form action="backend/atendimento.php" method="POST" class="space-y-5">
                 <input type="hidden" name="action" value="cadastrar_perda">
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -192,7 +192,7 @@ require_once __DIR__ . '/includes/header.php';
                     Prefere conversar diretamente ou já possui um protocolo? Acesse nosso chat para requisitar seu objeto perdido e acompanhar a verificação.
                 </p>
 
-                <a href="views/chat.php" class="mt-5 w-full py-3 px-4 bg-white text-blue-700 hover:bg-blue-50 font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-md">
+                <a href="views/atendimento.php" class="mt-5 w-full py-3 px-4 bg-white text-blue-700 hover:bg-blue-50 font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-md">
                     <i class="fa-solid fa-comments"></i>
                     <span><?= $protocoloAtivo ? "Abrir Meu Chat ({$protocoloAtivo})" : 'Ir para o Chat' ?></span>
                 </a>
