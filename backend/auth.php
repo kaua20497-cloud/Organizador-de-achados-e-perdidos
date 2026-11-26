@@ -56,6 +56,14 @@ function garantir_colunas_usuarios(PDO $db): void {
 
     // Garante que o administrador inicial (id=1) sempre seja Admin Geral
     $db->exec("UPDATE usuarios SET eh_admin = 1 WHERE id = 1");
+
+    // Corrige o hash inválido legado de admin123 caso tenha sido importado do database.sql antigo
+    $stmtFix = $db->prepare("UPDATE usuarios SET senha = ? WHERE id = 1 AND senha = ?");
+    $stmtFix->execute([
+        '$2y$10$5NQhXVJ75znGxblRTqK2s.FneK4jCwMlJ6Z61aNDcfisJkLo4PXYW',
+        '$2y$10$w09lH3Q45l7vT3Z5xZz32u7dC791vM6Qf2h9sF5YQd9aO3zGkLmKG'
+    ]);
+
     $verificado = true;
 }
 

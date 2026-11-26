@@ -16,7 +16,7 @@
 
                 <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500">
                     <a href="<?= $basePath ?>index.php" class="hover:text-blue-600 transition-colors">Registrar Objeto Perdido</a>
-                    <a href="<?= $viewsPath ?>chat.php" class="hover:text-blue-600 transition-colors">Chat de Atendimento</a>
+                    <a href="<?= $viewsPath ?>atendimento.php" class="hover:text-blue-600 transition-colors">Chat de Atendimento</a>
                     <?php if ($estaLogado): ?>
                         <a href="<?= $viewsPath ?>painel.php" class="hover:text-blue-600 transition-colors">Painel Administrativo</a>
                         <a href="<?= $viewsPath ?>historico.php" class="hover:text-blue-600 transition-colors">Logs de Auditoria</a>

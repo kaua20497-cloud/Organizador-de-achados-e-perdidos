@@ -108,7 +108,7 @@ $viewsPath = $isView ? './' : 'views/';
                         <i class="fa-solid fa-file-circle-plus mr-1.5"></i> Registrar Perda
                     </a>
                     
-                    <a href="<?= $viewsPath ?>chat.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'chat' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
+                    <a href="<?= $viewsPath ?>atendimento.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'chat' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
                         <i class="fa-regular fa-comments mr-1.5"></i> Chat de Atendimento
                     </a>
 
@@ -192,7 +192,7 @@ $viewsPath = $isView ? './' : 'views/';
             <a href="<?= $basePath ?>index.php" class="block px-3 py-2.5 rounded-lg text-base font-medium <?= !isset($activeMenu) || $activeMenu === 'perda' ? 'text-blue-600 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' ?>">
                 <i class="fa-solid fa-file-circle-plus mr-2"></i> Registrar Perda
             </a>
-            <a href="<?= $viewsPath ?>chat.php" class="block px-3 py-2.5 rounded-lg text-base font-medium <?= isset($activeMenu) && $activeMenu === 'chat' ? 'text-blue-600 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' ?>">
+            <a href="<?= $viewsPath ?>atendimento.php" class="block px-3 py-2.5 rounded-lg text-base font-medium <?= isset($activeMenu) && $activeMenu === 'chat' ? 'text-blue-600 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' ?>">
                 <i class="fa-regular fa-comments mr-2"></i> Chat de Atendimento
             </a>
 

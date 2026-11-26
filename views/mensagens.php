@@ -4,7 +4,7 @@ $activeMenu = 'mensagens';
 
 require_once __DIR__ . '/../bd.php';
 require_once __DIR__ . '/../backend/auth.php';
-require_once __DIR__ . '/../backend/chat.php';
+require_once __DIR__ . '/../backend/atendimento.php';
 require_once __DIR__ . '/../backend/contatos.php';
 
 exigir_permissao('atender_chat');
@@ -132,7 +132,7 @@ require_once __DIR__ . '/../includes/header.php';
                             </p>
                         </div>
 
-                        <form action="../backend/chat.php" method="POST" class="flex items-center gap-2">
+                        <form action="../backend/atendimento.php" method="POST" class="flex items-center gap-2">
                             <input type="hidden" name="action" value="atualizar_status_perda">
                             <input type="hidden" name="protocolo" value="<?= htmlspecialchars($conversaAtiva['protocolo']) ?>">
                             <select name="status" onchange="this.form.submit()" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700">
@@ -235,7 +235,7 @@ require_once __DIR__ . '/../includes/header.php';
                             fd.append('mensagem', texto);
 
                             try {
-                                const res = await fetch('../backend/chat.php', { method: 'POST', body: fd });
+                                const res = await fetch('../backend/atendimento.php', { method: 'POST', body: fd });
                                 const data = await res.json();
                                 if (data.sucesso && data.item) {
                                     appendStaffMsg(data.item);
@@ -247,7 +247,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                         setInterval(async () => {
                             try {
-                                const res = await fetch(`../backend/chat.php?action=buscar_chat_msgs&protocolo=${encodeURIComponent(staffProtocolo)}&after_id=${staffLastId}`);
+                                const res = await fetch(`../backend/atendimento.php?action=buscar_chat_msgs&protocolo=${encodeURIComponent(staffProtocolo)}&after_id=${staffLastId}`);
                                 const data = await res.json();
                                 if (data.sucesso && Array.isArray(data.mensagens)) {
                                     data.mensagens.forEach(appendStaffMsg);

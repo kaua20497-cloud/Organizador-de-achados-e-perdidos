@@ -111,14 +111,14 @@ CREATE TABLE IF NOT EXISTS `chat_mensagens` (
 -- --------------------------------------------------------
 -- DADOS INICIAIS
 -- Usuário funcionário padrão (senha: admin123) com Bcrypt
--- $2y$10$w09lH3Q45l7vT3Z5xZz32u7dC791vM6Qf2h9sF5YQd9aO3zGkLmKG
+-- $2y$10$5NQhXVJ75znGxblRTqK2s.FneK4jCwMlJ6Z61aNDcfisJkLo4PXYW
 -- --------------------------------------------------------
 INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `cargo`, `eh_admin`, `permissoes`, `criado_em`) 
 VALUES (
   1, 
   'Administrador do Setor', 
   'admin@achados.com', 
-  '$2y$10$w09lH3Q45l7vT3Z5xZz32u7dC791vM6Qf2h9sF5YQd9aO3zGkLmKG', 
+  '$2y$10$5NQhXVJ75znGxblRTqK2s.FneK4jCwMlJ6Z61aNDcfisJkLo4PXYW', 
   'Gerente de Achados e Perdidos', 
   1,
   '["gerenciar_itens","registrar_devolucao","excluir_itens","atender_chat","ver_historico"]',

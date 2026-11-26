@@ -6,7 +6,7 @@ require_once __DIR__ . '/../bd.php';
 require_once __DIR__ . '/../backend/auth.php';
 require_once __DIR__ . '/../backend/itens.php';
 require_once __DIR__ . '/../backend/contatos.php';
-require_once __DIR__ . '/../backend/chat.php';
+require_once __DIR__ . '/../backend/atendimento.php';
 require_once __DIR__ . '/../backend/auditoria.php';
 
 // Exige que esteja autenticado
