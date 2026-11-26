@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `email` VARCHAR(150) NOT NULL UNIQUE,
   `senha` VARCHAR(255) NOT NULL, -- Senha tratada com hash BCRYPT
   `cargo` VARCHAR(50) NOT NULL DEFAULT 'Funcionário',
+  `eh_admin` TINYINT(1) NOT NULL DEFAULT 0,
+  `permissoes` TEXT NULL,
+  `foto` VARCHAR(255) NULL,
   `criado_em` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -73,19 +76,54 @@ CREATE TABLE IF NOT EXISTS `logs_auditoria` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
+-- Tabela: objetos_perdidos (Relatos de perda enviados por usuários comuns)
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `objetos_perdidos` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `protocolo` VARCHAR(20) NOT NULL UNIQUE,
+  `nome_solicitante` VARCHAR(150) NOT NULL,
+  `email_solicitante` VARCHAR(150) NOT NULL,
+  `telefone_solicitante` VARCHAR(30) NULL,
+  `titulo_objeto` VARCHAR(150) NOT NULL,
+  `categoria` VARCHAR(50) NOT NULL,
+  `descricao` TEXT NOT NULL,
+  `local_provavel` VARCHAR(150) NOT NULL,
+  `data_perda` DATE NOT NULL,
+  `status` ENUM('aberto', 'em_atendimento', 'encontrado', 'encerrado') NOT NULL DEFAULT 'aberto',
+  `criado_em` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Tabela: chat_mensagens (Chat entre usuário comum e funcionários)
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `chat_mensagens` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `protocolo` VARCHAR(20) NOT NULL,
+  `remetente_tipo` ENUM('usuario', 'funcionario') NOT NULL,
+  `remetente_nome` VARCHAR(150) NOT NULL,
+  `usuario_id` INT NULL,
+  `mensagem` TEXT NOT NULL,
+  `lida` TINYINT(1) NOT NULL DEFAULT 0,
+  `criado_em` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (`usuario_id`) REFERENCES `usuarios`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
 -- DADOS INICIAIS
 -- Usuário funcionário padrão (senha: admin123) com Bcrypt
 -- $2y$10$w09lH3Q45l7vT3Z5xZz32u7dC791vM6Qf2h9sF5YQd9aO3zGkLmKG
 -- --------------------------------------------------------
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `cargo`, `criado_em`) 
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `cargo`, `eh_admin`, `permissoes`, `criado_em`) 
 VALUES (
   1, 
   'Administrador do Setor', 
   'admin@achados.com', 
   '$2y$10$w09lH3Q45l7vT3Z5xZz32u7dC791vM6Qf2h9sF5YQd9aO3zGkLmKG', 
   'Gerente de Achados e Perdidos', 
+  1,
+  '["gerenciar_itens","registrar_devolucao","excluir_itens","atender_chat","ver_historico"]',
   NOW()
-) ON DUPLICATE KEY UPDATE `email` = `email`;
+) ON DUPLICATE KEY UPDATE `eh_admin` = 1;
 
 -- Itens iniciais de exemplo
 INSERT INTO `itens` (`id`, `titulo`, `descricao`, `categoria`, `local_encontrado`, `data_encontrado`, `status`, `foto`, `cadastrado_por`)

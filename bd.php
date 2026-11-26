@@ -104,6 +104,9 @@ function inicializarTabelasSQLite(PDO $pdo): void {
             email TEXT NOT NULL UNIQUE,
             senha TEXT NOT NULL,
             cargo TEXT NOT NULL DEFAULT 'Funcionário',
+            eh_admin INTEGER NOT NULL DEFAULT 0,
+            permissoes TEXT NULL,
+            foto TEXT NULL,
             criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
         );
 
@@ -150,13 +153,40 @@ function inicializarTabelasSQLite(PDO $pdo): void {
             criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
         );
+
+        CREATE TABLE IF NOT EXISTS objetos_perdidos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            protocolo TEXT NOT NULL UNIQUE,
+            nome_solicitante TEXT NOT NULL,
+            email_solicitante TEXT NOT NULL,
+            telefone_solicitante TEXT NULL,
+            titulo_objeto TEXT NOT NULL,
+            categoria TEXT NOT NULL,
+            descricao TEXT NOT NULL,
+            local_provavel TEXT NOT NULL,
+            data_perda DATE NOT NULL,
+            status TEXT NOT NULL DEFAULT 'aberto',
+            criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS chat_mensagens (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            protocolo TEXT NOT NULL,
+            remetente_tipo TEXT NOT NULL,
+            remetente_nome TEXT NOT NULL,
+            usuario_id INTEGER NULL,
+            mensagem TEXT NOT NULL,
+            lida INTEGER NOT NULL DEFAULT 0,
+            criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        );
     ");
 
     // Verifica se já existe o usuário administrador inicial
     $stmt = $pdo->query("SELECT COUNT(*) FROM usuarios");
     if ($stmt->fetchColumn() == 0) {
         $senhaHash = password_hash('admin123', PASSWORD_BCRYPT);
-        $insertUser = $pdo->prepare("INSERT INTO usuarios (id, nome, email, senha, cargo) VALUES (1, 'Administrador do Setor', 'admin@achados.com', ?, 'Gerente de Achados e Perdidos')");
+        $insertUser = $pdo->prepare("INSERT INTO usuarios (id, nome, email, senha, cargo, eh_admin, permissoes) VALUES (1, 'Administrador do Setor', 'admin@achados.com', ?, 'Gerente de Achados e Perdidos', 1, '[\"gerenciar_itens\",\"registrar_devolucao\",\"excluir_itens\",\"atender_chat\",\"ver_historico\"]')");
         $insertUser->execute([$senhaHash]);
 
         // Itens iniciais de exemplo

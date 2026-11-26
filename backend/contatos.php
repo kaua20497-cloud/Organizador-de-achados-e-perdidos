@@ -16,7 +16,7 @@ function enviar_mensagem_contato(array $dados): array {
     $email = trim(filter_var($dados['email_contato'] ?? '', FILTER_SANITIZE_EMAIL));
     $telefone = trim($dados['telefone_contato'] ?? '');
     $mensagem = trim($dados['mensagem'] ?? '');
-    $itemId = !empty($dados['item_id']) ? (int)$dados['item_id'] : null;
+    $itemId = (esta_logado() && !empty($dados['item_id'])) ? (int)$dados['item_id'] : null;
 
     if (empty($nome) || empty($email) || empty($mensagem)) {
         return ['sucesso' => false, 'mensagem' => 'Por favor preencha nome, e-mail e sua mensagem explicativa.'];

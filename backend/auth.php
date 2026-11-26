@@ -6,8 +6,76 @@
 
 require_once __DIR__ . '/../bd.php';
 
+/**
+ * Catálogo oficial de permissões atribuíveis aos funcionários
+ */
+function obter_catalogo_permissoes(): array {
+    return [
+        'gerenciar_itens' => 'Cadastrar e editar itens catalogados',
+        'registrar_devolucao' => 'Registrar devolução de itens',
+        'excluir_itens' => 'Excluir itens do catálogo',
+        'atender_chat' => 'Atender chat e solicitações de objetos perdidos',
+        'ver_historico' => 'Visualizar histórico e logs de auditoria',
+    ];
+}
+
+/**
+ * Garante que a tabela usuarios possua as colunas eh_admin, permissoes e foto
+ */
+function garantir_colunas_usuarios(PDO $db): void {
+    static $verificado = false;
+    if ($verificado) {
+        return;
+    }
+
+    $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
+    if ($driver === 'mysql') {
+        $cols = $db->query("SHOW COLUMNS FROM usuarios")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array('eh_admin', $cols, true)) {
+            $db->exec("ALTER TABLE usuarios ADD COLUMN eh_admin TINYINT(1) NOT NULL DEFAULT 0");
+        }
+        if (!in_array('permissoes', $cols, true)) {
+            $db->exec("ALTER TABLE usuarios ADD COLUMN permissoes TEXT NULL");
+        }
+        if (!in_array('foto', $cols, true)) {
+            $db->exec("ALTER TABLE usuarios ADD COLUMN foto VARCHAR(255) NULL");
+        }
+    } else {
+        $colsInfo = $db->query("PRAGMA table_info(usuarios)")->fetchAll();
+        $cols = array_column($colsInfo, 'name');
+        if (!in_array('eh_admin', $cols, true)) {
+            $db->exec("ALTER TABLE usuarios ADD COLUMN eh_admin INTEGER NOT NULL DEFAULT 0");
+        }
+        if (!in_array('permissoes', $cols, true)) {
+            $db->exec("ALTER TABLE usuarios ADD COLUMN permissoes TEXT NULL");
+        }
+        if (!in_array('foto', $cols, true)) {
+            $db->exec("ALTER TABLE usuarios ADD COLUMN foto TEXT NULL");
+        }
+    }
+
+    // Garante que o administrador inicial (id=1) sempre seja Admin Geral
+    $db->exec("UPDATE usuarios SET eh_admin = 1 WHERE id = 1");
+    $verificado = true;
+}
+
 function esta_logado(): bool {
     return isset($_SESSION['usuario']) && !empty($_SESSION['usuario']['id']);
+}
+
+function eh_admin_geral(): bool {
+    return esta_logado() && !empty($_SESSION['usuario']['eh_admin']);
+}
+
+function tem_permissao(string $permissao): bool {
+    if (!esta_logado()) {
+        return false;
+    }
+    if (eh_admin_geral()) {
+        return true;
+    }
+    $perms = $_SESSION['usuario']['permissoes'] ?? [];
+    return in_array($permissao, $perms, true);
 }
 
 function exigir_login(): void {
@@ -18,6 +86,32 @@ function exigir_login(): void {
             'mensagem' => 'Você precisa estar conectado como funcionário para acessar esta página.'
         ];
         header('Location: ../views/login.php');
+        exit;
+    }
+}
+
+function exigir_admin(): void {
+    exigir_login();
+    if (!eh_admin_geral()) {
+        $_SESSION['toast'] = [
+            'tipo' => 'erro',
+            'titulo' => 'Permissão Insuficiente',
+            'mensagem' => 'Apenas o Administrador Geral pode acessar o gerenciamento de funcionários.'
+        ];
+        header('Location: ../views/painel.php');
+        exit;
+    }
+}
+
+function exigir_permissao(string $permissao): void {
+    exigir_login();
+    if (!tem_permissao($permissao)) {
+        $_SESSION['toast'] = [
+            'tipo' => 'erro',
+            'titulo' => 'Acesso Restrito',
+            'mensagem' => 'Você não possui permissão para acessar esta funcionalidade.'
+        ];
+        header('Location: ../views/painel.php');
         exit;
     }
 }
@@ -38,6 +132,7 @@ function autenticar_usuario(string $email, string $senha): array {
 
     try {
         $db = getDb();
+        garantir_colunas_usuarios($db);
         // PDO Prepared Statement para evitar SQL Injection
         $stmt = $db->prepare("SELECT * FROM usuarios WHERE email = ? LIMIT 1");
         $stmt->execute([$email]);
@@ -49,11 +144,22 @@ function autenticar_usuario(string $email, string $senha): array {
                 session_regenerate_id(true);
             }
 
+            $permissoes = [];
+            if (!empty($usuario['permissoes'])) {
+                $decoded = json_decode($usuario['permissoes'], true);
+                if (is_array($decoded)) {
+                    $permissoes = $decoded;
+                }
+            }
+
             $_SESSION['usuario'] = [
                 'id' => (int)$usuario['id'],
                 'nome' => $usuario['nome'],
                 'email' => $usuario['email'],
                 'cargo' => $usuario['cargo'],
+                'eh_admin' => (int)($usuario['eh_admin'] ?? 0) === 1,
+                'permissoes' => $permissoes,
+                'foto' => $usuario['foto'] ?? null,
             ];
 
             // Registrar log de auditoria

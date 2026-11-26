@@ -104,12 +104,12 @@ $viewsPath = $isView ? './' : 'views/';
 
                 <!-- Navegação Desktop -->
                 <nav class="hidden md:flex items-center space-x-1">
-                    <a href="<?= $basePath ?>index.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= !isset($activeMenu) || $activeMenu === 'catalogo' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
-                        <i class="fa-solid fa-magnifying-glass mr-1.5"></i> Catálogo de Itens
+                    <a href="<?= $basePath ?>index.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= !isset($activeMenu) || $activeMenu === 'perda' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
+                        <i class="fa-solid fa-file-circle-plus mr-1.5"></i> Registrar Perda
                     </a>
                     
-                    <a href="<?= $viewsPath ?>contato.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'contato' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
-                        <i class="fa-regular fa-comment-dots mr-1.5"></i> Reivindicar / Contato
+                    <a href="<?= $viewsPath ?>chat.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'chat' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
+                        <i class="fa-regular fa-comments mr-1.5"></i> Chat de Atendimento
                     </a>
 
                     <?php if ($estaLogado): ?>
@@ -118,29 +118,51 @@ $viewsPath = $isView ? './' : 'views/';
                         <a href="<?= $viewsPath ?>painel.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'painel' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
                             <i class="fa-solid fa-chart-pie mr-1.5"></i> Painel
                         </a>
-                        
-                        <a href="<?= $viewsPath ?>gerenciar_itens.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'gerenciar' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
-                            <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Gerenciar Itens
-                        </a>
 
-                        <a href="<?= $viewsPath ?>mensagens.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'mensagens' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
-                            <i class="fa-solid fa-inbox mr-1.5"></i> Mensagens
-                        </a>
+                        <?php if (tem_permissao('gerenciar_itens')): ?>
+                            <a href="<?= $viewsPath ?>gerenciar_itens.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'gerenciar' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
+                                <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Gerenciar Itens
+                            </a>
+                        <?php endif; ?>
 
-                        <a href="<?= $viewsPath ?>historico.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'historico' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
-                            <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Histórico & Auditoria
-                        </a>
+                        <?php if (tem_permissao('atender_chat')): ?>
+                            <a href="<?= $viewsPath ?>mensagens.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'mensagens' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
+                                <i class="fa-solid fa-inbox mr-1.5"></i> Mensagens
+                            </a>
+                        <?php endif; ?>
+
+                        <?php if (tem_permissao('ver_historico')): ?>
+                            <a href="<?= $viewsPath ?>historico.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'historico' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
+                                <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Histórico
+                            </a>
+                        <?php endif; ?>
+
+                        <?php if (eh_admin_geral()): ?>
+                            <a href="<?= $viewsPath ?>funcionarios.php" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <?= isset($activeMenu) && $activeMenu === 'funcionarios' ? 'text-blue-600 bg-blue-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' ?>">
+                                <i class="fa-solid fa-users-gear mr-1.5"></i> Funcionários
+                            </a>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </nav>
 
                 <!-- Botões de Ação do Header (Desktop) -->
                 <div class="hidden md:flex items-center space-x-3">
                     <?php if ($estaLogado): ?>
-                        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
-                            <div class="text-right">
-                                <span class="block text-xs font-bold text-slate-800 leading-tight"><?= htmlspecialchars($usuarioAtual['nome']) ?></span>
-                                <span class="block text-[11px] text-blue-600 font-semibold"><?= htmlspecialchars($usuarioAtual['cargo']) ?></span>
-                            </div>
+                        <?php $fotoHeader = !empty($usuarioAtual['foto']) && file_exists(__DIR__ . '/../' . $usuarioAtual['foto']); ?>
+                        <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+                            <a href="<?= $viewsPath ?>perfil.php" title="Meu Perfil" class="flex items-center gap-2.5 hover:bg-slate-100 px-2 py-1 rounded-xl transition-colors">
+                                <?php if ($fotoHeader): ?>
+                                    <img src="<?= $basePath . htmlspecialchars($usuarioAtual['foto']) ?>" alt="Perfil" class="w-8 h-8 rounded-full object-cover border border-slate-200">
+                                <?php else: ?>
+                                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs uppercase">
+                                        <?= htmlspecialchars(mb_substr($usuarioAtual['nome'], 0, 2)) ?>
+                                    </div>
+                                <?php endif; ?>
+                                <div class="text-right">
+                                    <span class="block text-xs font-bold text-slate-800 leading-tight"><?= htmlspecialchars($usuarioAtual['nome']) ?></span>
+                                    <span class="block text-[11px] text-blue-600 font-semibold"><?= htmlspecialchars($usuarioAtual['cargo']) ?></span>
+                                </div>
+                            </a>
                             <form action="<?= $basePath ?>backend/auth.php" method="POST" class="inline" onsubmit="return handleFormSubmitConfirm(event, 'Tem certeza que deseja sair do sistema?');">
                                 <input type="hidden" name="action" value="logout">
                                 <button type="submit" title="Sair da conta" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
@@ -167,11 +189,11 @@ $viewsPath = $isView ? './' : 'views/';
 
         <!-- Menu Mobile Dropdown -->
         <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1">
-            <a href="<?= $basePath ?>index.php" class="block px-3 py-2.5 rounded-lg text-base font-medium <?= !isset($activeMenu) || $activeMenu === 'catalogo' ? 'text-blue-600 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' ?>">
-                <i class="fa-solid fa-magnifying-glass mr-2"></i> Catálogo de Itens
+            <a href="<?= $basePath ?>index.php" class="block px-3 py-2.5 rounded-lg text-base font-medium <?= !isset($activeMenu) || $activeMenu === 'perda' ? 'text-blue-600 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' ?>">
+                <i class="fa-solid fa-file-circle-plus mr-2"></i> Registrar Perda
             </a>
-            <a href="<?= $viewsPath ?>contato.php" class="block px-3 py-2.5 rounded-lg text-base font-medium <?= isset($activeMenu) && $activeMenu === 'contato' ? 'text-blue-600 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' ?>">
-                <i class="fa-regular fa-comment-dots mr-2"></i> Reivindicar / Contato
+            <a href="<?= $viewsPath ?>chat.php" class="block px-3 py-2.5 rounded-lg text-base font-medium <?= isset($activeMenu) && $activeMenu === 'chat' ? 'text-blue-600 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' ?>">
+                <i class="fa-regular fa-comments mr-2"></i> Chat de Atendimento
             </a>
 
             <?php if ($estaLogado): ?>
@@ -180,14 +202,28 @@ $viewsPath = $isView ? './' : 'views/';
                 <a href="<?= $viewsPath ?>painel.php" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
                     <i class="fa-solid fa-chart-pie mr-2 text-blue-600"></i> Painel Geral
                 </a>
-                <a href="<?= $viewsPath ?>gerenciar_itens.php" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
-                    <i class="fa-solid fa-boxes-stacked mr-2 text-indigo-600"></i> Gerenciar Itens
-                </a>
-                <a href="<?= $viewsPath ?>mensagens.php" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
-                    <i class="fa-solid fa-inbox mr-2 text-emerald-600"></i> Mensagens de Perdedores
-                </a>
-                <a href="<?= $viewsPath ?>historico.php" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
-                    <i class="fa-solid fa-clock-rotate-left mr-2 text-purple-600"></i> Histórico & Auditoria
+                <?php if (tem_permissao('gerenciar_itens')): ?>
+                    <a href="<?= $viewsPath ?>gerenciar_itens.php" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
+                        <i class="fa-solid fa-boxes-stacked mr-2 text-indigo-600"></i> Gerenciar Itens
+                    </a>
+                <?php endif; ?>
+                <?php if (tem_permissao('atender_chat')): ?>
+                    <a href="<?= $viewsPath ?>mensagens.php" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
+                        <i class="fa-solid fa-inbox mr-2 text-emerald-600"></i> Mensagens &amp; Chat
+                    </a>
+                <?php endif; ?>
+                <?php if (tem_permissao('ver_historico')): ?>
+                    <a href="<?= $viewsPath ?>historico.php" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
+                        <i class="fa-solid fa-clock-rotate-left mr-2 text-purple-600"></i> Histórico &amp; Auditoria
+                    </a>
+                <?php endif; ?>
+                <?php if (eh_admin_geral()): ?>
+                    <a href="<?= $viewsPath ?>funcionarios.php" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
+                        <i class="fa-solid fa-users-gear mr-2 text-indigo-600"></i> Funcionários
+                    </a>
+                <?php endif; ?>
+                <a href="<?= $viewsPath ?>perfil.php" class="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
+                    <i class="fa-regular fa-id-badge mr-2 text-blue-600"></i> Meu Perfil
                 </a>
 
                 <div class="pt-3 border-t border-slate-200 mt-2">

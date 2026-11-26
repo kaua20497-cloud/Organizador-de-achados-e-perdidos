@@ -6,7 +6,7 @@ require_once __DIR__ . '/../bd.php';
 require_once __DIR__ . '/../backend/auth.php';
 require_once __DIR__ . '/../backend/itens.php';
 
-exigir_login();
+exigir_permissao('gerenciar_itens');
 
 // Filtros
 $filtros = [

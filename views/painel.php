@@ -6,12 +6,15 @@ require_once __DIR__ . '/../bd.php';
 require_once __DIR__ . '/../backend/auth.php';
 require_once __DIR__ . '/../backend/itens.php';
 require_once __DIR__ . '/../backend/contatos.php';
+require_once __DIR__ . '/../backend/chat.php';
 require_once __DIR__ . '/../backend/auditoria.php';
 
 // Exige que esteja autenticado
 exigir_login();
 
 $stats = obter_estatisticas_itens();
+$chatNaoLidas = contar_mensagens_chat_nao_lidas();
+$totalNotificacoes = $stats['mensagens_novas'] + $chatNaoLidas;
 $itensRecentes = listar_itens(['termo' => '']);
 $itensRecentes = array_slice($itensRecentes, 0, 5);
 $logsRecentes = listar_logs_auditoria();
@@ -39,10 +42,10 @@ require_once __DIR__ . '/../includes/header.php';
             </a>
             <a href="mensagens.php" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-colors flex items-center gap-2 relative">
                 <i class="fa-solid fa-inbox text-slate-400"></i>
-                <span>Mensagens</span>
-                <?php if ($stats['mensagens_novas'] > 0): ?>
+                <span>Mensagens &amp; Chat</span>
+                <?php if ($totalNotificacoes > 0): ?>
                     <span class="w-5 h-5 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                        <?= $stats['mensagens_novas'] ?>
+                        <?= $totalNotificacoes ?>
                     </span>
                 <?php endif; ?>
             </a>

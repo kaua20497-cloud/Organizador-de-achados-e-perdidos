@@ -6,7 +6,7 @@ require_once __DIR__ . '/../bd.php';
 require_once __DIR__ . '/../backend/auth.php';
 require_once __DIR__ . '/../backend/auditoria.php';
 
-exigir_login();
+exigir_permissao('ver_historico');
 
 // Filtros
 $filtros = [

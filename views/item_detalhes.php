@@ -3,7 +3,10 @@ $pageTitle = 'Detalhes do Objeto';
 $activeMenu = 'catalogo';
 
 require_once __DIR__ . '/../bd.php';
+require_once __DIR__ . '/../backend/auth.php';
 require_once __DIR__ . '/../backend/itens.php';
+
+exigir_login();
 
 $id = (int)($_GET['id'] ?? 0);
 $item = buscar_item_por_id($id);
@@ -14,7 +17,7 @@ if (!$item) {
         'titulo' => 'Item não encontrado',
         'mensagem' => 'O objeto solicitado não consta em nossa base de dados.'
     ];
-    header('Location: ../index.php');
+    header('Location: gerenciar_itens.php');
     exit;
 }
 
@@ -52,9 +55,9 @@ $status = $statusConfig[$item['status']] ?? $statusConfig['aguardando_reivindica
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <!-- Breadcrumb de Navegação -->
     <div class="flex items-center gap-2 text-xs text-slate-500 mb-6">
-        <a href="../index.php" class="hover:text-blue-600 transition-colors">Início</a>
+        <a href="painel.php" class="hover:text-blue-600 transition-colors">Painel</a>
         <i class="fa-solid fa-chevron-right text-[10px]"></i>
-        <span class="text-slate-400">Catálogo</span>
+        <a href="gerenciar_itens.php" class="hover:text-blue-600 transition-colors">Gerenciar Itens</a>
         <i class="fa-solid fa-chevron-right text-[10px]"></i>
         <span class="font-bold text-slate-800 truncate"><?= htmlspecialchars($item['titulo']) ?></span>
     </div>

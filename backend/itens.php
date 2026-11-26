@@ -8,9 +8,13 @@ require_once __DIR__ . '/../bd.php';
 require_once __DIR__ . '/auth.php';
 
 /**
- * Lista itens com filtros opcionais
+ * Lista itens com filtros opcionais (Apenas Funcionários)
  */
 function listar_itens(array $filtros = []): array {
+    if (!esta_logado()) {
+        return [];
+    }
+
     $db = getDb();
     $sql = "SELECT i.*, u.nome as cadastrado_por_nome 
             FROM itens i 
@@ -54,9 +58,13 @@ function listar_itens(array $filtros = []): array {
 }
 
 /**
- * Busca item único por ID
+ * Busca item único por ID (Apenas Funcionários)
  */
 function buscar_item_por_id(int $id): ?array {
+    if (!esta_logado()) {
+        return null;
+    }
+
     $db = getDb();
     $stmt = $db->prepare("SELECT i.*, u.nome as cadastrado_por_nome 
                           FROM itens i 
@@ -106,8 +114,8 @@ function tratar_upload_foto(?array $arquivo): ?string {
  * Cadastra um novo item
  */
 function criar_item(array $dados, ?array $arquivoFoto = null): array {
-    if (!esta_logado()) {
-        return ['sucesso' => false, 'mensagem' => 'Apenas funcionários podem cadastrar itens.'];
+    if (!tem_permissao('gerenciar_itens')) {
+        return ['sucesso' => false, 'mensagem' => 'Você não tem permissão para cadastrar itens.'];
     }
 
     $titulo = trim($dados['titulo'] ?? '');
@@ -161,8 +169,8 @@ function criar_item(array $dados, ?array $arquivoFoto = null): array {
  * Atualiza um item existente
  */
 function atualizar_item(int $id, array $dados, ?array $arquivoFoto = null): array {
-    if (!esta_logado()) {
-        return ['sucesso' => false, 'mensagem' => 'Apenas funcionários podem editar itens.'];
+    if (!tem_permissao('gerenciar_itens')) {
+        return ['sucesso' => false, 'mensagem' => 'Você não tem permissão para editar itens.'];
     }
 
     $itemAtual = buscar_item_por_id($id);
@@ -232,8 +240,8 @@ function atualizar_item(int $id, array $dados, ?array $arquivoFoto = null): arra
  * Devolve o item para o dono legítimo (marcar como devolvido)
  */
 function registrar_devolucao(int $id, string $entreguePara, string $documentoRetirada): array {
-    if (!esta_logado()) {
-        return ['sucesso' => false, 'mensagem' => 'Acesso negado.'];
+    if (!tem_permissao('registrar_devolucao')) {
+        return ['sucesso' => false, 'mensagem' => 'Você não tem permissão para registrar devoluções.'];
     }
 
     $entreguePara = trim($entreguePara);
@@ -276,8 +284,8 @@ function registrar_devolucao(int $id, string $entreguePara, string $documentoRet
  * Exclui um item
  */
 function excluir_item(int $id): array {
-    if (!esta_logado()) {
-        return ['sucesso' => false, 'mensagem' => 'Acesso restrito a funcionários.'];
+    if (!tem_permissao('excluir_itens')) {
+        return ['sucesso' => false, 'mensagem' => 'Você não tem permissão para excluir itens.'];
     }
 
     $item = buscar_item_por_id($id);
@@ -306,9 +314,20 @@ function excluir_item(int $id): array {
 }
 
 /**
- * Estatísticas para o Dashboard
+ * Estatísticas para o Dashboard (Apenas Funcionários)
  */
 function obter_estatisticas_itens(): array {
+    if (!esta_logado()) {
+        return [
+            'total' => 0,
+            'aguardando' => 0,
+            'em_processo' => 0,
+            'devolvidos' => 0,
+            'mensagens_novas' => 0,
+            'taxa_sucesso' => 0
+        ];
+    }
+
     $db = getDb();
     
     $total = (int)$db->query("SELECT COUNT(*) FROM itens")->fetchColumn();
